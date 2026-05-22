@@ -11,11 +11,13 @@ interface SkillNodeData {
 }
 
 const categoryColors: Record<string, string> = {
-  Tech: '#3b82f6',
-  Business: '#f59e0b',
-  Communication: '#10b981',
-  Creative: '#a855f7',
-  Operations: '#f97316',
+  'Universal': '#22d3ee',
+  'Engineering and Tech': '#3b82f6',
+  'Business and Finance': '#f59e0b',
+  'Medicine and Health': '#22c55e',
+  'Creative and Design': '#a855f7',
+  'Sciences and Research': '#06b6d4',
+  'Education and Social Sciences': '#f97316',
 };
 
 const statusConfig = {
@@ -86,7 +88,7 @@ const StatusBadge = ({ status, prerequisiteBlocked }: { status: Skill['status'];
 };
 
 function SkillNode({ data }: NodeProps) {
-  const { skill, prerequisiteBlocked, unmetPrerequisites = [] } = data as SkillNodeData;
+  const { skill, prerequisiteBlocked, unmetPrerequisites = [] } = data as unknown as SkillNodeData;
   const displayLocked = skill.status === 'locked' || prerequisiteBlocked;
   const cfg = displayLocked ? statusConfig.locked : statusConfig[skill.status];
   const accent = categoryColors[skill.category] ?? '#6b7280';
@@ -108,7 +110,7 @@ function SkillNode({ data }: NodeProps) {
         className={`
           relative w-36 rounded-xl border-2 px-3 py-2.5
           transition-all duration-300 ease-out
-          ${displayLocked ? 'cursor-not-allowed opacity-80' : 'cursor-pointer hover:scale-105 hover:brightness-125'}
+          ${'cursor-pointer hover:scale-105 hover:brightness-125'}
           ${cfg.bg} ${cfg.border} ${cfg.glow}
         `}
         style={{
@@ -118,7 +120,15 @@ function SkillNode({ data }: NodeProps) {
         }}
       >
         <StatusBadge status={skill.status} prerequisiteBlocked={prerequisiteBlocked} />
-
+        {skill.skillLevel > 0 && (
+  <span className={`absolute -top-2 -left-2 text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none ${
+    skill.skillLevel === 3 ? 'bg-yellow-400 text-gray-900' :
+    skill.skillLevel === 2 ? 'bg-gray-400 text-gray-900' :
+    'bg-amber-700 text-white'
+  }`}>
+    LVL {skill.skillLevel}
+  </span>
+)}
         <div
           className="absolute top-0 left-3 right-3 h-0.5 rounded-full opacity-80"
           style={{ background: accent }}

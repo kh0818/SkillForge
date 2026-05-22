@@ -12,18 +12,13 @@ export default function Legend() {
   ];
 
   const categories = [
-    { name: 'Tech', color: '#3b82f6' },
-    { name: 'Business', color: '#f59e0b' },
-    { name: 'Communication', color: '#10b981' },
-    { name: 'Creative', color: '#a855f7' },
-    { name: 'Operations', color: '#f97316' },
-    { name: 'Finance and Accounting', color: '#06b6d4' },
-    { name: 'Product Management', color: '#ec4899' },
-    { name: 'Data and Analytics', color: '#8b5cf6' },
-    { name: 'People and Culture', color: '#14b8a6' },
-    { name: 'Legal and Compliance', color: '#f43f5e' },
-    { name: 'Healthcare and Life Sciences', color: '#22c55e' },
-    { name: 'Education and Training', color: '#fb923c' },
+    { name: 'Universal', color: '#22d3ee' },
+    { name: 'Engineering and Tech', color: '#3b82f6' },
+    { name: 'Business and Finance', color: '#f59e0b' },
+    { name: 'Medicine and Health', color: '#22c55e' },
+    { name: 'Creative and Design', color: '#a855f7' },
+    { name: 'Sciences and Research', color: '#06b6d4' },
+    { name: 'Education and Social Sciences', color: '#f97316' },
   ];
 
   return (

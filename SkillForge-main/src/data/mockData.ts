@@ -1,26 +1,28 @@
 export type SkillStatus = 'locked' | 'self-declared' | 'evidenced' | 'verified';
 export type SkillCategory =
-  | 'Tech'
-  | 'Business'
-  | 'Communication'
-  | 'Creative'
-  | 'Operations'
-  | 'Finance and Accounting'
-  | 'Product Management'
-  | 'Data and Analytics'
-  | 'People and Culture'
-  | 'Legal and Compliance'
-  | 'Healthcare and Life Sciences'
-  | 'Education and Training';
-
+  | 'Universal'
+  | 'Engineering and Tech'
+  | 'Business and Finance'
+  | 'Medicine and Health'
+  | 'Creative and Design'
+  | 'Sciences and Research'
+  | 'Education and Social Sciences';
 export interface Skill {
   id: string;
   name: string;
   category: SkillCategory;
   description: string;
   status: SkillStatus;
-  level: number; // 1-3 for tree depth
+  level: number;
+  skillLevel: 0 | 1 | 2 | 3;
   prerequisiteIds?: string[];
+}
+
+export interface Job {
+  id: string;
+  title: string;
+  description: string;
+  requiredSkillIds: string[];
 }
 
 export function arePrerequisitesMet(skill: Skill, allSkills: Skill[]): boolean {
@@ -37,236 +39,185 @@ export function getUnmetPrerequisites(skill: Skill, allSkills: Skill[]): Skill[]
     .filter((s): s is Skill => !!s && s.status !== 'verified');
 }
 
-export interface Job {
-  id: string;
-  title: string;
-  description: string;
-  requiredSkillIds: string[];
-  isUnlocked?: boolean;
-}
-
 export const SKILLS: Skill[] = [
-  // Tech — digital economy backbone across SG, MY, ID, VN, PH
-  { id: 'skill-react', name: 'React', category: 'Tech', description: 'Build component-based web UIs for regional product teams', status: 'verified', level: 1 },
-  { id: 'skill-typescript', name: 'TypeScript', category: 'Tech', description: 'Ship type-safe frontends for scalable ASEAN SaaS products', status: 'evidenced', level: 1 },
-  { id: 'skill-nodejs', name: 'Node.js', category: 'Tech', description: 'Develop APIs and services for high-traffic regional platforms', status: 'self-declared', level: 2, prerequisiteIds: ['skill-react', 'skill-typescript'] },
-  { id: 'skill-sql', name: 'SQL & Databases', category: 'Tech', description: 'Query and model data for analytics and transactional systems', status: 'verified', level: 2, prerequisiteIds: ['skill-typescript', 'skill-react'] },
-  { id: 'skill-python', name: 'Python Automation', category: 'Tech', description: 'Automate reporting pipelines and data tasks common in SEA ops teams', status: 'locked', level: 2, prerequisiteIds: ['skill-sql', 'skill-nodejs'] },
-  { id: 'skill-api-design', name: 'REST API Design', category: 'Tech', description: 'Design reliable APIs for mobile-first and super-app integrations', status: 'locked', level: 3, prerequisiteIds: ['skill-nodejs', 'skill-python'] },
+// ── Universal Foundation ─────────────────────────────────────────
+{ id: 'u-business-comms', name: 'Business Communication', category: 'Universal', description: 'Write professional emails, reports, and documents clearly in English for workplace contexts', status: 'locked', level: 1, skillLevel: 0 },
+{ id: 'u-digital-literacy', name: 'Digital Literacy', category: 'Universal', description: 'Navigate digital tools, platforms, and basic cybersecurity practices confidently', status: 'locked', level: 1, skillLevel: 0 },
+{ id: 'u-data-interpretation', name: 'Data Interpretation', category: 'Universal', description: 'Read charts, tables, and basic statistics to support data-informed decisions', status: 'locked', level: 2, skillLevel: 0 },
+{ id: 'u-project-basics', name: 'Project Basics', category: 'Universal', description: 'Understand timelines, deliverables, scope, and stakeholder roles in any project', status: 'locked', level: 2, skillLevel: 0 },
+{ id: 'u-problem-solving', name: 'Problem Solving Frameworks', category: 'Universal', description: 'Apply structured approaches like root cause analysis, SWOT, and 5 Whys to workplace problems', status: 'locked', level: 2, skillLevel: 0 },
+{ id: 'u-collaboration', name: 'Workplace Collaboration', category: 'Universal', description: 'Work effectively in teams, resolve conflict, and give and receive constructive feedback', status: 'locked', level: 2, skillLevel: 0 },
+{ id: 'u-financial-awareness', name: 'Financial Awareness', category: 'Universal', description: 'Read a basic P&L, understand budgets, and apply personal and business finance fundamentals', status: 'locked', level: 3, skillLevel: 0 },
+{ id: 'u-ethics', name: 'Ethics & Professional Conduct', category: 'Universal', description: 'Apply workplace ethics, data privacy principles, and professional standards in SEA contexts', status: 'locked', level: 3, skillLevel: 0 },
 
-  // Business — growth, PM, and analyst roles
-  { id: 'skill-agile', name: 'Agile & Scrum', category: 'Business', description: 'Run sprints with distributed teams across time zones', status: 'evidenced', level: 1 },
-  { id: 'skill-analytics', name: 'Data Analytics', category: 'Business', description: 'Turn user and revenue data into decisions for regional markets', status: 'verified', level: 1 },
-  { id: 'skill-product', name: 'Product Thinking', category: 'Business', description: 'Prioritise features for diverse SEA user behaviours and price points', status: 'self-declared', level: 2, prerequisiteIds: ['skill-agile', 'skill-analytics'] },
-  { id: 'skill-market-research', name: 'Market Research', category: 'Business', description: 'Validate demand across markets like Indonesia, Thailand, and Vietnam', status: 'locked', level: 2, prerequisiteIds: ['skill-analytics', 'skill-agile'] },
-  { id: 'skill-business-case', name: 'Business Case Writing', category: 'Business', description: 'Build ROI cases for stakeholders and regional expansion plans', status: 'locked', level: 2, prerequisiteIds: ['skill-analytics', 'skill-presentation'] },
-  { id: 'skill-finance', name: 'Financial Literacy', category: 'Business', description: 'Read P&L, unit economics, and budgeting for SEA startup contexts', status: 'locked', level: 3, prerequisiteIds: ['skill-business-case', 'skill-market-research'] },
+  // ── Engineering and Tech ──────────────────────────────────────────
+  { id: 'et-programming', name: 'Programming Fundamentals', category: 'Engineering and Tech', description: 'Write clean, structured code in at least one language used across SEA product teams', status: 'verified', level: 1, skillLevel: 3 },
+  { id: 'et-data-structures', name: 'Data Structures & Algorithms', category: 'Engineering and Tech', description: 'Design efficient solutions for real-world engineering problems at scale', status: 'evidenced', level: 1, skillLevel: 2 },
+  { id: 'et-systems-design', name: 'Systems Design', category: 'Engineering and Tech', description: 'Architect scalable back-end systems for high-traffic regional platforms', status: 'self-declared', level: 2, skillLevel: 1, prerequisiteIds: ['et-programming', 'et-data-structures'] },
+  { id: 'et-cloud', name: 'Cloud Infrastructure', category: 'Engineering and Tech', description: 'Deploy and manage workloads on AWS, GCP, or Azure across SEA regions', status: 'locked', level: 2, skillLevel: 0, prerequisiteIds: ['et-programming', 'et-data-structures'] },
+  { id: 'et-devops', name: 'DevOps & CI/CD', category: 'Engineering and Tech', description: 'Build automated pipelines for fast, reliable software delivery', status: 'locked', level: 3, skillLevel: 0, prerequisiteIds: ['et-systems-design', 'et-cloud'] },
+  { id: 'et-security', name: 'Cybersecurity Fundamentals', category: 'Engineering and Tech', description: 'Protect systems and data against threats common in SEA digital infrastructure', status: 'locked', level: 3, skillLevel: 0, prerequisiteIds: ['et-cloud', 'et-systems-design'] },
 
-  // Communication — multilingual, remote, cross-cultural workplaces
-  { id: 'skill-writing', name: 'Business Writing', category: 'Communication', description: 'Write clear emails, specs, and docs in English for global clients', status: 'verified', level: 1 },
-  { id: 'skill-presentation', name: 'Presentation Skills', category: 'Communication', description: 'Pitch ideas to leadership, investors, and regional partners', status: 'evidenced', level: 1 },
-  { id: 'skill-stakeholder', name: 'Stakeholder Management', category: 'Communication', description: 'Align product, engineering, and business across matrixed orgs', status: 'self-declared', level: 2, prerequisiteIds: ['skill-writing', 'skill-presentation'] },
-  { id: 'skill-negotiation', name: 'Negotiation', category: 'Communication', description: 'Close vendor deals and salary discussions in competitive markets', status: 'locked', level: 2, prerequisiteIds: ['skill-presentation', 'skill-stakeholder'] },
-  { id: 'skill-cross-cultural', name: 'Cross-Cultural Communication', category: 'Communication', description: 'Collaborate respectfully across ASEAN languages and work styles', status: 'locked', level: 2, prerequisiteIds: ['skill-writing', 'skill-presentation'] },
-  { id: 'skill-executive-comms', name: 'Executive Communication', category: 'Communication', description: 'Distil complex updates into concise leadership briefings', status: 'locked', level: 3, prerequisiteIds: ['skill-stakeholder', 'skill-cross-cultural'] },
+  // ── Business and Finance ─────────────────────────────────────────
+  { id: 'bf-accounting', name: 'Accounting Principles', category: 'Business and Finance', description: 'Apply double-entry bookkeeping and financial reporting standards across ASEAN entities', status: 'verified', level: 1, skillLevel: 3 },
+  { id: 'bf-business-comms', name: 'Business Communication', category: 'Business and Finance', description: 'Write and present clearly in English for regional stakeholders and clients', status: 'evidenced', level: 1, skillLevel: 2 },
+  { id: 'bf-financial-analysis', name: 'Financial Analysis', category: 'Business and Finance', description: 'Interpret P&L, balance sheets, and cash flows for SEA business decisions', status: 'self-declared', level: 2, skillLevel: 1, prerequisiteIds: ['bf-accounting', 'bf-business-comms'] },
+  { id: 'bf-corporate-law', name: 'Corporate Law Basics', category: 'Business and Finance', description: 'Navigate company registration, contracts, and compliance across ASEAN jurisdictions', status: 'locked', level: 2, skillLevel: 0, prerequisiteIds: ['bf-accounting', 'bf-business-comms'] },
+  { id: 'bf-investment', name: 'Investment & Valuation', category: 'Business and Finance', description: 'Value companies and assets for M&A, fundraising, and capital markets in SEA', status: 'locked', level: 3, skillLevel: 0, prerequisiteIds: ['bf-financial-analysis', 'bf-corporate-law'] },
+  { id: 'bf-strategy', name: 'Business Strategy', category: 'Business and Finance', description: 'Develop market entry and growth strategies for competitive ASEAN markets', status: 'locked', level: 3, skillLevel: 0, prerequisiteIds: ['bf-financial-analysis', 'bf-corporate-law'] },
 
-  // Creative — UX, content, and brand in mobile-first markets
-  { id: 'skill-ui-design', name: 'UI Design Principles', category: 'Creative', description: 'Design accessible interfaces for varied devices and literacy levels', status: 'verified', level: 1 },
-  { id: 'skill-figma', name: 'Figma & Prototyping', category: 'Creative', description: 'Prototype flows fast for user testing in regional markets', status: 'evidenced', level: 1 },
-  { id: 'skill-user-research', name: 'User Research', category: 'Creative', description: 'Run interviews and usability tests with local user segments', status: 'self-declared', level: 2, prerequisiteIds: ['skill-ui-design', 'skill-figma'] },
-  { id: 'skill-visual-story', name: 'Visual Storytelling', category: 'Creative', description: 'Communicate ideas through visuals for social and product surfaces', status: 'locked', level: 2, prerequisiteIds: ['skill-figma', 'skill-ui-design'] },
-  { id: 'skill-content-writing', name: 'Content Writing', category: 'Creative', description: 'Write engaging copy for blogs, ads, and product microcopy', status: 'locked', level: 2, prerequisiteIds: ['skill-writing', 'skill-figma'] },
-  { id: 'skill-brand', name: 'Brand Strategy', category: 'Creative', description: 'Shape consistent brand voice across SEA campaigns and touchpoints', status: 'locked', level: 3, prerequisiteIds: ['skill-visual-story', 'skill-content-writing'] },
+  // ── Medicine and Health ──────────────────────────────────────────
+  { id: 'mh-anatomy', name: 'Human Anatomy & Physiology', category: 'Medicine and Health', description: 'Understand body systems as the foundation for clinical and health-tech roles', status: 'verified', level: 1, skillLevel: 3 },
+  { id: 'mh-clinical-skills', name: 'Clinical Assessment Skills', category: 'Medicine and Health', description: 'Conduct patient history taking and physical examinations in clinical settings', status: 'evidenced', level: 1, skillLevel: 2 },
+  { id: 'mh-pharmacology', name: 'Pharmacology', category: 'Medicine and Health', description: 'Apply drug mechanisms and dosing safely within regional formularies', status: 'self-declared', level: 2, skillLevel: 1, prerequisiteIds: ['mh-anatomy', 'mh-clinical-skills'] },
+  { id: 'mh-public-health', name: 'Public Health & Epidemiology', category: 'Medicine and Health', description: 'Analyse disease patterns and design interventions for SEA populations', status: 'locked', level: 2, skillLevel: 0, prerequisiteIds: ['mh-anatomy', 'mh-clinical-skills'] },
+  { id: 'mh-health-informatics', name: 'Health Informatics', category: 'Medicine and Health', description: 'Manage clinical data systems and EMR platforms in digitising health systems', status: 'locked', level: 3, skillLevel: 0, prerequisiteIds: ['mh-pharmacology', 'mh-public-health'] },
+  { id: 'mh-research', name: 'Clinical Research & Trials', category: 'Medicine and Health', description: 'Design and conduct studies under GCP standards for SEA health research bodies', status: 'locked', level: 3, skillLevel: 0, prerequisiteIds: ['mh-public-health', 'mh-pharmacology'] },
 
-  // Operations — logistics, e-commerce, and BPO-heavy economies
-  { id: 'skill-process', name: 'Process Mapping', category: 'Operations', description: 'Document workflows for ops teams scaling across warehouses and hubs', status: 'verified', level: 1 },
-  { id: 'skill-supply-chain', name: 'Supply Chain Basics', category: 'Operations', description: 'Understand inventory, fulfilment, and last-mile in ASEAN trade lanes', status: 'evidenced', level: 1 },
-  { id: 'skill-vendor', name: 'Vendor Management', category: 'Operations', description: 'Manage third-party partners, SLAs, and regional supplier networks', status: 'self-declared', level: 2, prerequisiteIds: ['skill-process', 'skill-supply-chain'] },
-  { id: 'skill-lean', name: 'Lean Operations', category: 'Operations', description: 'Eliminate waste in high-volume transactional operations', status: 'locked', level: 2, prerequisiteIds: ['skill-process', 'skill-supply-chain'] },
-  { id: 'skill-logistics', name: 'Logistics & Fulfilment', category: 'Operations', description: 'Coordinate shipping, customs, and COD-heavy e-commerce flows', status: 'locked', level: 2, prerequisiteIds: ['skill-supply-chain', 'skill-vendor'] },
-  { id: 'skill-qa', name: 'Quality Assurance', category: 'Operations', description: 'Define QA standards for customer-facing ops and service delivery', status: 'locked', level: 3, prerequisiteIds: ['skill-lean', 'skill-logistics'] },
+  // ── Creative and Design ──────────────────────────────────────────
+  { id: 'cd-visual-design', name: 'Visual Design Principles', category: 'Creative and Design', description: 'Apply colour, typography, and layout for digital and print media across SEA markets', status: 'verified', level: 1, skillLevel: 3 },
+  { id: 'cd-storytelling', name: 'Creative Storytelling', category: 'Creative and Design', description: 'Craft narratives that resonate with diverse ASEAN cultural audiences', status: 'evidenced', level: 1, skillLevel: 2 },
+  { id: 'cd-ux', name: 'UX Research & Design', category: 'Creative and Design', description: 'Design user-centred products for mobile-first and multilingual SEA users', status: 'self-declared', level: 2, skillLevel: 1, prerequisiteIds: ['cd-visual-design', 'cd-storytelling'] },
+  { id: 'cd-content', name: 'Content Strategy', category: 'Creative and Design', description: 'Plan and govern content across brand, product, and regional campaign touchpoints', status: 'locked', level: 2, skillLevel: 0, prerequisiteIds: ['cd-visual-design', 'cd-storytelling'] },
+  { id: 'cd-brand', name: 'Brand Identity & Strategy', category: 'Creative and Design', description: 'Build consistent brand systems for companies expanding across ASEAN', status: 'locked', level: 3, skillLevel: 0, prerequisiteIds: ['cd-ux', 'cd-content'] },
+  { id: 'cd-motion', name: 'Motion & Digital Media', category: 'Creative and Design', description: 'Produce video, animation, and interactive content for social and product surfaces', status: 'locked', level: 3, skillLevel: 0, prerequisiteIds: ['cd-content', 'cd-visual-design'] },
 
-  // Finance and Accounting — regional hubs, fintech, and cross-border reporting
-  { id: 'skill-fin-modeling', name: 'Financial Modeling', category: 'Finance and Accounting', description: 'Build forecasts and valuation models for SEA growth and M&A deals', status: 'verified', level: 1 },
-  { id: 'skill-risk-mgmt', name: 'Risk Management', category: 'Finance and Accounting', description: 'Assess credit, market, and operational risk in volatile regional markets', status: 'evidenced', level: 1 },
-  { id: 'skill-reg-compliance-fin', name: 'Regulatory Compliance', category: 'Finance and Accounting', description: 'Navigate MAS, OJK, BSP, and local filing rules for regulated entities', status: 'self-declared', level: 2, prerequisiteIds: ['skill-fin-modeling', 'skill-risk-mgmt'] },
-  { id: 'skill-corp-finance', name: 'Corporate Finance', category: 'Finance and Accounting', description: 'Manage capital structure, treasury, and funding for regional subsidiaries', status: 'locked', level: 2, prerequisiteIds: ['skill-fin-modeling', 'skill-risk-mgmt'] },
-  { id: 'skill-tax-planning', name: 'Tax Planning', category: 'Finance and Accounting', description: 'Optimise tax across ASEAN transfer pricing and incentive regimes', status: 'locked', level: 3, prerequisiteIds: ['skill-corp-finance', 'skill-reg-compliance-fin'] },
+  // ── Sciences and Research ────────────────────────────────────────
+  { id: 'sr-research-methods', name: 'Research Methodology', category: 'Sciences and Research', description: 'Design rigorous studies and experiments for academic and industry research', status: 'verified', level: 1, skillLevel: 3 },
+  { id: 'sr-statistics', name: 'Statistics & Data Analysis', category: 'Sciences and Research', description: 'Apply statistical methods to extract insights from complex datasets', status: 'evidenced', level: 1, skillLevel: 2 },
+  { id: 'sr-lab-skills', name: 'Laboratory Techniques', category: 'Sciences and Research', description: 'Conduct experiments safely and accurately in life science and chemistry labs', status: 'self-declared', level: 2, skillLevel: 1, prerequisiteIds: ['sr-research-methods', 'sr-statistics'] },
+  { id: 'sr-data-science', name: 'Data Science & Modelling', category: 'Sciences and Research', description: 'Build predictive models for biotech, agri-tech, and environmental applications in SEA', status: 'locked', level: 2, skillLevel: 0, prerequisiteIds: ['sr-statistics', 'sr-research-methods'] },
+  { id: 'sr-bioinformatics', name: 'Bioinformatics', category: 'Sciences and Research', description: 'Analyse genomic and biological data for health and agricultural research', status: 'locked', level: 3, skillLevel: 0, prerequisiteIds: ['sr-lab-skills', 'sr-data-science'] },
+  { id: 'sr-environmental', name: 'Environmental Science & Policy', category: 'Sciences and Research', description: 'Assess environmental impact and advise on sustainability policy across ASEAN', status: 'locked', level: 3, skillLevel: 0, prerequisiteIds: ['sr-data-science', 'sr-lab-skills'] },
 
-  // Product Management — discovery and delivery for regional product orgs
-  { id: 'skill-plm', name: 'Product Lifecycle Management', category: 'Product Management', description: 'Guide products from discovery through sunset in multi-market portfolios', status: 'evidenced', level: 1, prerequisiteIds: ['skill-agile'] },
-  { id: 'skill-roadmap', name: 'Roadmap Planning', category: 'Product Management', description: 'Prioritise releases against capacity and regional go-live timelines', status: 'verified', level: 1 },
-  { id: 'skill-user-stories', name: 'User Story Writing', category: 'Product Management', description: 'Define acceptance criteria for squads shipping bilingual products', status: 'self-declared', level: 2, prerequisiteIds: ['skill-plm', 'skill-roadmap'] },
-  { id: 'skill-stakeholder-align', name: 'Stakeholder Alignment', category: 'Product Management', description: 'Secure buy-in from commercial, legal, and engineering leaders', status: 'locked', level: 2, prerequisiteIds: ['skill-plm', 'skill-roadmap'] },
-  { id: 'skill-gtm', name: 'Go-to-Market Strategy', category: 'Product Management', description: 'Launch features across price-sensitive and platform-diverse markets', status: 'locked', level: 3, prerequisiteIds: ['skill-stakeholder-align', 'skill-roadmap'] },
-
-  // Data and Analytics — insight teams powering SEA digital economies
-  { id: 'skill-sql-query', name: 'SQL Querying', category: 'Data and Analytics', description: 'Extract and join warehouse data for daily business reporting', status: 'verified', level: 1 },
-  { id: 'skill-bi', name: 'Business Intelligence', category: 'Data and Analytics', description: 'Build dashboards executives use for regional performance reviews', status: 'evidenced', level: 1 },
-  { id: 'skill-stat-model', name: 'Statistical Modeling', category: 'Data and Analytics', description: 'Apply regression and forecasting to noisy emerging-market data', status: 'self-declared', level: 2, prerequisiteIds: ['skill-sql-query', 'skill-bi'] },
-  { id: 'skill-data-viz', name: 'Data Visualization', category: 'Data and Analytics', description: 'Present trends clearly for mixed technical and business audiences', status: 'locked', level: 2, prerequisiteIds: ['skill-bi', 'skill-sql-query'] },
-  { id: 'skill-data-pipeline', name: 'Data Pipeline Building', category: 'Data and Analytics', description: 'Ingest and transform data from apps, ads, and offline retail channels', status: 'locked', level: 3, prerequisiteIds: ['skill-stat-model', 'skill-sql-query'] },
-
-  // People and Culture — talent markets across diverse ASEAN workforces
-  { id: 'skill-talent-acq', name: 'Talent Acquisition', category: 'People and Culture', description: 'Hire competitively across hubs like Singapore, Manila, and Bangkok', status: 'verified', level: 1 },
-  { id: 'skill-perf-mgmt', name: 'Performance Management', category: 'People and Culture', description: 'Run reviews and goals aligned to local labour norms and unions', status: 'evidenced', level: 1 },
-  { id: 'skill-employee-eng', name: 'Employee Engagement', category: 'People and Culture', description: 'Design programmes that retain hybrid and frontline teams', status: 'self-declared', level: 2, prerequisiteIds: ['skill-talent-acq', 'skill-perf-mgmt'] },
-  { id: 'skill-org-dev', name: 'Organizational Development', category: 'People and Culture', description: 'Shape team structures during rapid regional scaling', status: 'locked', level: 2, prerequisiteIds: ['skill-perf-mgmt', 'skill-talent-acq'] },
-  { id: 'skill-hr-analytics', name: 'HR Analytics', category: 'People and Culture', description: 'Track attrition, diversity, and workforce cost across entities', status: 'locked', level: 3, prerequisiteIds: ['skill-org-dev', 'skill-employee-eng'] },
-
-  // Legal and Compliance — contracts and governance in multi-jurisdiction groups
-  { id: 'skill-contract-draft', name: 'Contract Drafting', category: 'Legal and Compliance', description: 'Draft vendor and employment agreements under local law', status: 'evidenced', level: 1, prerequisiteIds: ['skill-legal-research'] },
-  { id: 'skill-reg-frameworks', name: 'Regulatory Frameworks', category: 'Legal and Compliance', description: 'Interpret sector rules for fintech, health, and data businesses', status: 'verified', level: 1 },
-  { id: 'skill-corp-governance', name: 'Corporate Governance', category: 'Legal and Compliance', description: 'Support board processes and subsidiary compliance in ASEAN groups', status: 'self-declared', level: 2, prerequisiteIds: ['skill-reg-frameworks', 'skill-contract-draft'] },
-  { id: 'skill-ip', name: 'Intellectual Property', category: 'Legal and Compliance', description: 'Protect trademarks and software rights across regional filings', status: 'locked', level: 2, prerequisiteIds: ['skill-reg-frameworks', 'skill-corp-governance'] },
-  { id: 'skill-legal-research', name: 'Legal Research', category: 'Legal and Compliance', description: 'Investigate precedents and guidance from multiple jurisdictions', status: 'locked', level: 3, prerequisiteIds: ['skill-reg-frameworks', 'skill-ip'] },
-
-  // Healthcare and Life Sciences — hospitals, pharma, and health-tech growth
-  { id: 'skill-clinical-ops', name: 'Clinical Operations', category: 'Healthcare and Life Sciences', description: 'Coordinate trials and site operations across public and private systems', status: 'verified', level: 1, prerequisiteIds: ['skill-med-terminology'] },
-  { id: 'skill-med-terminology', name: 'Medical Terminology', category: 'Healthcare and Life Sciences', description: 'Use clinical language for records, coding, and patient communications', status: 'evidenced', level: 1 },
-  { id: 'skill-health-admin', name: 'Healthcare Administration', category: 'Healthcare and Life Sciences', description: 'Manage clinics and hospital units under national insurance schemes', status: 'self-declared', level: 2, prerequisiteIds: ['skill-clinical-ops', 'skill-med-terminology'] },
-  { id: 'skill-bioinformatics', name: 'Bioinformatics', category: 'Healthcare and Life Sciences', description: 'Analyse genomic and lab data for research and diagnostics teams', status: 'locked', level: 2, prerequisiteIds: ['skill-med-terminology', 'skill-health-admin'] },
-  { id: 'skill-patient-data', name: 'Patient Data Management', category: 'Healthcare and Life Sciences', description: 'Handle PHI with PDPA and local health-data privacy requirements', status: 'locked', level: 3, prerequisiteIds: ['skill-bioinformatics', 'skill-health-admin'] },
-
-  // Education and Training — upskilling workforces and edtech scale-up
-  { id: 'skill-instructional-design', name: 'Instructional Design', category: 'Education and Training', description: 'Design modular courses for corporate and vocational learners', status: 'verified', level: 1 },
-  { id: 'skill-curriculum-dev', name: 'Curriculum Development', category: 'Education and Training', description: 'Align learning outcomes with national skills frameworks and employers', status: 'evidenced', level: 1 },
-  { id: 'skill-corp-training', name: 'Corporate Training', category: 'Education and Training', description: 'Deliver workshops for distributed teams in English and local languages', status: 'self-declared', level: 2, prerequisiteIds: ['skill-instructional-design', 'skill-curriculum-dev'] },
-  { id: 'skill-lms', name: 'Learning Management Systems', category: 'Education and Training', description: 'Administer platforms used by enterprises and training providers', status: 'locked', level: 2, prerequisiteIds: ['skill-corp-training', 'skill-instructional-design'] },
-  { id: 'skill-pedagogy', name: 'Pedagogy', category: 'Education and Training', description: 'Apply adult-learning principles to blended and mobile-first delivery', status: 'locked', level: 3, prerequisiteIds: ['skill-curriculum-dev', 'skill-lms'] },
+  // ── Education and Social Sciences ────────────────────────────────
+  { id: 'es-communication', name: 'Interpersonal Communication', category: 'Education and Social Sciences', description: 'Build rapport and communicate effectively across diverse SEA communities', status: 'verified', level: 1, skillLevel: 3 },
+  { id: 'es-psychology', name: 'Psychology & Human Behaviour', category: 'Education and Social Sciences', description: 'Apply behavioural principles to education, counselling, and social work', status: 'evidenced', level: 1, skillLevel: 2 },
+  { id: 'es-curriculum', name: 'Curriculum & Instructional Design', category: 'Education and Social Sciences', description: 'Design learning programmes aligned with national frameworks and employer needs', status: 'self-declared', level: 2, skillLevel: 1, prerequisiteIds: ['es-communication', 'es-psychology'] },
+  { id: 'es-community', name: 'Community Development', category: 'Education and Social Sciences', description: 'Plan and implement social programmes for underserved communities across SEA', status: 'locked', level: 2, skillLevel: 0, prerequisiteIds: ['es-communication', 'es-psychology'] },
+  { id: 'es-policy', name: 'Social Policy & Research', category: 'Education and Social Sciences', description: 'Analyse and advise on public policy affecting education, welfare, and justice', status: 'locked', level: 3, skillLevel: 0, prerequisiteIds: ['es-curriculum', 'es-community'] },
+  { id: 'es-leadership', name: 'Organisational Leadership', category: 'Education and Social Sciences', description: 'Lead teams and institutions through change in public and non-profit sectors', status: 'locked', level: 3, skillLevel: 0, prerequisiteIds: ['es-community', 'es-curriculum'] },
 ];
 
 export const JOBS: Job[] = [
+
+  // Engineering and Tech
   {
-    id: 'job-full-stack',
-    title: 'Full Stack Developer',
-    description: 'Build end-to-end web products for regional startups and enterprises',
-    requiredSkillIds: ['skill-react', 'skill-typescript', 'skill-nodejs', 'skill-sql', 'skill-api-design'],
+    id: 'job-software-engineer',
+    title: 'Software Engineer',
+    description: 'Build and maintain scalable software products for regional startups and enterprises',
+    requiredSkillIds: ['et-programming', 'et-data-structures', 'et-systems-design', 'et-cloud'],
   },
   {
-    id: 'job-data-analyst',
-    title: 'Data Analyst',
-    description: 'Turn business data into insights for growth teams across Southeast Asia',
-    requiredSkillIds: ['skill-sql', 'skill-analytics', 'skill-python', 'skill-market-research', 'skill-presentation'],
+    id: 'job-devops-engineer',
+    title: 'DevOps Engineer',
+    description: 'Automate infrastructure and delivery pipelines for fast-moving product teams',
+    requiredSkillIds: ['et-cloud', 'et-systems-design', 'et-devops', 'et-security'],
   },
   {
-    id: 'job-product-manager',
-    title: 'Product Manager',
-    description: 'Own roadmap and delivery for mobile-first products in competitive SEA markets',
-    requiredSkillIds: ['skill-agile', 'skill-product', 'skill-analytics', 'skill-stakeholder', 'skill-user-research', 'skill-presentation'],
+    id: 'job-cybersecurity-analyst',
+    title: 'Cybersecurity Analyst',
+    description: 'Protect digital assets and respond to threats across regional enterprise networks',
+    requiredSkillIds: ['et-programming', 'et-cloud', 'et-security', 'et-systems-design'],
   },
-  {
-    id: 'job-business-analyst',
-    title: 'Business Analyst',
-    description: 'Bridge business needs and technical solutions for digital transformation projects',
-    requiredSkillIds: ['skill-agile', 'skill-analytics', 'skill-business-case', 'skill-process', 'skill-stakeholder'],
-  },
-  {
-    id: 'job-ux-designer',
-    title: 'UX Designer',
-    description: 'Design intuitive experiences for diverse users across ASEAN markets',
-    requiredSkillIds: ['skill-ui-design', 'skill-figma', 'skill-user-research', 'skill-visual-story', 'skill-presentation'],
-  },
-  {
-    id: 'job-digital-marketer',
-    title: 'Digital Marketer',
-    description: 'Drive acquisition and engagement on social and performance channels in SEA',
-    requiredSkillIds: ['skill-content-writing', 'skill-brand', 'skill-analytics', 'skill-market-research', 'skill-visual-story'],
-  },
-  {
-    id: 'job-operations-executive',
-    title: 'Operations Executive',
-    description: 'Run day-to-day ops for e-commerce, logistics, or BPO organisations',
-    requiredSkillIds: ['skill-process', 'skill-supply-chain', 'skill-vendor', 'skill-lean', 'skill-logistics'],
-  },
-  {
-    id: 'job-content-strategist',
-    title: 'Content Strategist',
-    description: 'Plan and govern content across product, brand, and regional campaigns',
-    requiredSkillIds: ['skill-content-writing', 'skill-brand', 'skill-writing', 'skill-user-research', 'skill-visual-story'],
-  },
+
+  // Business and Finance
   {
     id: 'job-financial-analyst',
     title: 'Financial Analyst',
-    description: 'Model performance and support investment decisions for regional entities',
-    requiredSkillIds: ['skill-fin-modeling', 'skill-corp-finance', 'skill-analytics', 'skill-sql-query', 'skill-presentation'],
+    description: 'Model financial performance and support investment decisions for regional entities',
+    requiredSkillIds: ['bf-accounting', 'bf-financial-analysis', 'bf-investment', 'bf-business-comms'],
   },
   {
-    id: 'job-compliance-officer-fin',
-    title: 'Compliance Officer',
-    description: 'Ensure financial and operational adherence to regulators across markets',
-    requiredSkillIds: ['skill-reg-compliance-fin', 'skill-risk-mgmt', 'skill-reg-frameworks', 'skill-corp-governance', 'skill-business-case'],
+    id: 'job-corporate-lawyer',
+    title: 'Corporate Lawyer',
+    description: 'Advise on transactions, contracts, and regulatory matters across ASEAN jurisdictions',
+    requiredSkillIds: ['bf-corporate-law', 'bf-business-comms', 'bf-strategy', 'bf-financial-analysis'],
   },
   {
-    id: 'job-product-owner',
-    title: 'Product Owner',
-    description: 'Own backlog and delivery for squad-based product teams in ASEAN',
-    requiredSkillIds: ['skill-plm', 'skill-user-stories', 'skill-agile', 'skill-stakeholder', 'skill-roadmap'],
+    id: 'job-strategy-consultant',
+    title: 'Strategy Consultant',
+    description: 'Help regional businesses solve complex problems and capture growth opportunities',
+    requiredSkillIds: ['bf-strategy', 'bf-financial-analysis', 'bf-business-comms', 'bf-investment'],
+  },
+
+  // Medicine and Health
+  {
+    id: 'job-clinical-officer',
+    title: 'Clinical Officer',
+    description: 'Deliver patient care and clinical services in hospitals and community health settings',
+    requiredSkillIds: ['mh-anatomy', 'mh-clinical-skills', 'mh-pharmacology', 'mh-public-health'],
   },
   {
-    id: 'job-senior-product-manager',
-    title: 'Senior Product Manager',
-    description: 'Lead multi-market roadmaps and launches for high-growth products',
-    requiredSkillIds: ['skill-roadmap', 'skill-gtm', 'skill-product', 'skill-stakeholder-align', 'skill-market-research', 'skill-presentation'],
+    id: 'job-health-informatics',
+    title: 'Health Informatics Specialist',
+    description: 'Implement and manage digital health systems for hospitals and MOH agencies',
+    requiredSkillIds: ['mh-clinical-skills', 'mh-health-informatics', 'mh-public-health', 'mh-anatomy'],
   },
+  {
+    id: 'job-clinical-researcher',
+    title: 'Clinical Research Associate',
+    description: 'Support and monitor clinical trials for pharmaceutical and biotech firms in SEA',
+    requiredSkillIds: ['mh-research', 'mh-pharmacology', 'mh-public-health', 'mh-clinical-skills'],
+  },
+
+  // Creative and Design
+  {
+    id: 'job-ux-designer',
+    title: 'UX Designer',
+    description: 'Design intuitive digital experiences for diverse users across ASEAN markets',
+    requiredSkillIds: ['cd-visual-design', 'cd-ux', 'cd-storytelling', 'cd-content'],
+  },
+  {
+    id: 'job-brand-strategist',
+    title: 'Brand Strategist',
+    description: 'Build and evolve brand identities for companies scaling across Southeast Asia',
+    requiredSkillIds: ['cd-brand', 'cd-storytelling', 'cd-content', 'cd-visual-design'],
+  },
+  {
+    id: 'job-content-producer',
+    title: 'Content Producer',
+    description: 'Create and distribute multimedia content across digital platforms in SEA',
+    requiredSkillIds: ['cd-motion', 'cd-content', 'cd-storytelling', 'cd-visual-design'],
+  },
+
+  // Sciences and Research
   {
     id: 'job-data-scientist',
     title: 'Data Scientist',
-    description: 'Build predictive models for regional product and revenue teams',
-    requiredSkillIds: ['skill-stat-model', 'skill-data-pipeline', 'skill-python', 'skill-sql-query', 'skill-sql'],
+    description: 'Build models and derive insights from complex datasets for regional product teams',
+    requiredSkillIds: ['sr-statistics', 'sr-data-science', 'sr-research-methods', 'sr-bioinformatics'],
   },
   {
-    id: 'job-bi-analyst',
-    title: 'BI Analyst',
-    description: 'Deliver self-serve analytics and executive dashboards for SEA leadership',
-    requiredSkillIds: ['skill-bi', 'skill-data-viz', 'skill-sql-query', 'skill-analytics', 'skill-presentation'],
+    id: 'job-research-scientist',
+    title: 'Research Scientist',
+    description: 'Conduct applied research in life sciences, agri-tech, or environmental sectors',
+    requiredSkillIds: ['sr-lab-skills', 'sr-research-methods', 'sr-bioinformatics', 'sr-statistics'],
   },
   {
-    id: 'job-hr-business-partner',
-    title: 'HR Business Partner',
-    description: 'Partner with leaders on talent strategy and workforce planning',
-    requiredSkillIds: ['skill-talent-acq', 'skill-perf-mgmt', 'skill-org-dev', 'skill-cross-cultural', 'skill-hr-analytics'],
+    id: 'job-environmental-consultant',
+    title: 'Environmental Consultant',
+    description: 'Advise on sustainability, EIA, and environmental compliance across ASEAN projects',
+    requiredSkillIds: ['sr-environmental', 'sr-data-science', 'sr-research-methods', 'sr-statistics'],
+  },
+
+  // Education and Social Sciences
+  {
+    id: 'job-educator',
+    title: 'Educator & Trainer',
+    description: 'Design and deliver learning programmes for schools, corporates, and communities',
+    requiredSkillIds: ['es-curriculum', 'es-communication', 'es-psychology', 'es-leadership'],
   },
   {
-    id: 'job-talent-manager',
-    title: 'Talent Manager',
-    description: 'Run hiring pipelines and employer brand for competitive regional hubs',
-    requiredSkillIds: ['skill-talent-acq', 'skill-employee-eng', 'skill-negotiation', 'skill-presentation', 'skill-writing'],
+    id: 'job-social-worker',
+    title: 'Social Worker',
+    description: 'Support vulnerable individuals and families through casework and community programmes',
+    requiredSkillIds: ['es-community', 'es-psychology', 'es-communication', 'es-policy'],
   },
   {
-    id: 'job-legal-analyst',
-    title: 'Legal Analyst',
-    description: 'Support counsel on transactions, policies, and regulatory change',
-    requiredSkillIds: ['skill-contract-draft', 'skill-legal-research', 'skill-reg-frameworks', 'skill-writing', 'skill-ip'],
-  },
-  {
-    id: 'job-compliance-specialist',
-    title: 'Compliance Specialist',
-    description: 'Monitor controls and remediation across group subsidiaries',
-    requiredSkillIds: ['skill-reg-frameworks', 'skill-reg-compliance-fin', 'skill-corp-governance', 'skill-risk-mgmt', 'skill-process'],
-  },
-  {
-    id: 'job-healthcare-administrator',
-    title: 'Healthcare Administrator',
-    description: 'Oversee clinic or hospital operations under national health schemes',
-    requiredSkillIds: ['skill-health-admin', 'skill-clinical-ops', 'skill-med-terminology', 'skill-process', 'skill-patient-data'],
-  },
-  {
-    id: 'job-clinical-data-analyst',
-    title: 'Clinical Data Analyst',
-    description: 'Analyse trial and patient datasets for providers and health-tech firms',
-    requiredSkillIds: ['skill-patient-data', 'skill-bioinformatics', 'skill-stat-model', 'skill-sql-query', 'skill-data-viz'],
-  },
-  {
-    id: 'job-ld-specialist',
-    title: 'Learning and Development Specialist',
-    description: 'Design and roll out upskilling programmes for regional workforces',
-    requiredSkillIds: ['skill-instructional-design', 'skill-corp-training', 'skill-lms', 'skill-presentation', 'skill-cross-cultural'],
-  },
-  {
-    id: 'job-instructional-designer',
-    title: 'Instructional Designer',
-    description: 'Create blended learning experiences for enterprise and edtech clients',
-    requiredSkillIds: ['skill-instructional-design', 'skill-curriculum-dev', 'skill-pedagogy', 'skill-user-research', 'skill-visual-story'],
+    id: 'job-policy-analyst',
+    title: 'Policy Analyst',
+    description: 'Research and advise on social, education, and public policy for government agencies',
+    requiredSkillIds: ['es-policy', 'es-leadership', 'es-community', 'es-communication'],
   },
 ];

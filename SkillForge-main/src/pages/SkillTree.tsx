@@ -5,6 +5,7 @@ import {
   Background,
   Controls,
   MiniMap,
+  Panel,
   type Node,
   type Edge,
   type NodeProps,
@@ -12,7 +13,6 @@ import {
   BackgroundVariant,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-
 import {
   SKILLS,
   JOBS,
@@ -27,6 +27,8 @@ import JobNode from '../components/JobNode';
 import Legend from '../components/Legend';
 import SkillQuizModal from '../components/SkillQuizModal';
 import JobRequirementsModal from '../components/JobRequirementsModal';
+import OnboardingModal from '../components/OnboardingModal';
+import ProfilePage from '../components/ProfilePage';
 
 function CategoryLabelNode({ data }: NodeProps) {
   const { label, color } = data as { label: string; color: string };
@@ -57,30 +59,24 @@ const nodeTypes = {
 const LAYOUT_CENTER = { x: 1500, y: 1500 };
 
 const CATEGORY_ORDER: SkillCategory[] = [
-  'Tech',
-  'Business',
-  'Communication',
-  'Creative',
-  'Operations',
-  'Finance and Accounting',
-  'Product Management',
-  'Data and Analytics',
-  'People and Culture',
-  'Legal and Compliance',
-  'Healthcare and Life Sciences',
-  'Education and Training',
+  'Engineering and Tech',
+  'Business and Finance',
+  'Medicine and Health',
+  'Creative and Design',
+  'Sciences and Research',
+  'Education and Social Sciences',
 ];
 
 const CATEGORY_COUNT = CATEGORY_ORDER.length;
 const SECTOR_ARC = (2 * Math.PI) / CATEGORY_COUNT;
 
 const SKILL_RADIUS_BY_LEVEL: Record<number, number> = {
-  1: 500,
-  2: 750,
-  3: 1000,
+  1: 550,
+  2: 850,
+  3: 1150,
 };
-const CATEGORY_LABEL_RADIUS = 300;
-const JOB_RING_RADIUS = 1350;
+const CATEGORY_LABEL_RADIUS = 320;
+const JOB_RING_RADIUS = 1500;
 
 /** Approximate rendered node size for overlap-safe arc spacing */
 const SKILL_NODE_WIDTH = 148;
@@ -109,18 +105,13 @@ const DEFAULT_VIEWPORT = createCenteredViewport();
 const FILTER_CATEGORIES: SkillCategory[] = CATEGORY_ORDER;
 
 const CATEGORY_FILTER_COLORS: Record<SkillCategory, string> = {
-  Tech: '#3b82f6',
-  Business: '#f59e0b',
-  Communication: '#10b981',
-  Creative: '#a855f7',
-  Operations: '#f97316',
-  'Finance and Accounting': '#06b6d4',
-  'Product Management': '#ec4899',
-  'Data and Analytics': '#8b5cf6',
-  'People and Culture': '#14b8a6',
-  'Legal and Compliance': '#f43f5e',
-  'Healthcare and Life Sciences': '#22c55e',
-  'Education and Training': '#fb923c',
+  'Universal': '#22d3ee',
+  'Engineering and Tech': '#3b82f6',
+  'Business and Finance': '#f59e0b',
+  'Medicine and Health': '#22c55e',
+  'Creative and Design': '#a855f7',
+  'Sciences and Research': '#06b6d4',
+  'Education and Social Sciences': '#f97316',
 };
 
 const DIM_OPACITY = 0.2;
@@ -157,7 +148,7 @@ function minAngleStepForRadius(radius: number, nodeWidth: number): number {
 function getIntraLevelAngleStep(count: number, radius: number): number {
   if (count <= 1) return 0;
   const minStep = minAngleStepForRadius(radius, SKILL_NODE_WIDTH);
-  const sectorBudget = count > 2 ? SECTOR_ARC * 0.9 : SECTOR_ARC * 0.58;
+  const sectorBudget = count > 2 ? SECTOR_ARC * 1.1 : SECTOR_ARC * 0.7;
   return Math.max(minStep, sectorBudget / (count - 1));
 }
 
@@ -276,16 +267,120 @@ function getCategoryFilterHighlight(
   return { skillIds, jobIds };
 }
 
+function EmployerView({ jobs, allSkills }: { jobs: Job[]; allSkills: Skill[] }) {
+  const [selectedJob, setSelectedJob] = useState<Job | null>(jobs[0]);
+
+  const getCandidateMatch = (candidate: { skills: { id: string }[] }, job: Job) => {
+    const candidateSkillIds = new Set(candidate.skills.map((s: { id: string }) => s.id));
+    const matched = job.requiredSkillIds.filter(id => candidateSkillIds.has(id));
+    const missing = job.requiredSkillIds.filter(id => !candidateSkillIds.has(id));
+    const percent = Math.round((matched.length / job.requiredSkillIds.length) * 100);
+    return { matched, missing, percent };
+  };
+
+  const mockCandidates = [
+    { id: 'c1', name: 'Aisha Rahman', role: 'Aspiring Data Analyst', skills: ['skill-sql', 'skill-analytics', 'skill-bi', 'skill-sql-query', 'skill-presentation', 'skill-writing'].map(id => ({ id })) },
+    { id: 'c2', name: 'Marcus Tan', role: 'Junior Product Manager', skills: ['skill-agile', 'skill-product', 'skill-roadmap', 'skill-stakeholder', 'skill-presentation', 'skill-user-research'].map(id => ({ id })) },
+    { id: 'c3', name: 'Priya Nair', role: 'UX Designer', skills: ['skill-figma', 'skill-ui-design', 'skill-user-research', 'skill-visual-story', 'skill-presentation'].map(id => ({ id })) },
+    { id: 'c4', name: 'Kevin Lim', role: 'Full Stack Developer', skills: ['skill-react', 'skill-typescript', 'skill-nodejs', 'skill-sql', 'skill-api-design'].map(id => ({ id })) },
+  ];
+
+  const rankedCandidates = selectedJob
+    ? [...mockCandidates].map(c => ({ ...c, match: getCandidateMatch(c, selectedJob) })).sort((a, b) => b.match.percent - a.match.percent)
+    : [];
+
+  const categoryColors: Record<string, string> = {
+    Tech: '#3b82f6', Business: '#f59e0b', Communication: '#10b981', Creative: '#a855f7',
+    Operations: '#f97316', 'Finance and Accounting': '#06b6d4', 'Product Management': '#ec4899',
+    'Data and Analytics': '#8b5cf6', 'People and Culture': '#14b8a6', 'Legal and Compliance': '#f43f5e',
+    'Healthcare and Life Sciences': '#22c55e', 'Education and Training': '#fb923c',
+  };
+
+  return (
+    <div className="w-full h-screen bg-gray-950 overflow-y-auto pt-24">
+      <div className="max-w-5xl mx-auto px-8 py-8">
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold text-white mb-1">Employer Dashboard</h2>
+          <p className="text-gray-500 text-sm">Find verified candidates matched to your roles</p>
+        </div>
+        <div className="mb-8">
+          <p className="text-xs text-gray-500 uppercase tracking-widest mb-3">Select a Role</p>
+          <div className="flex flex-wrap gap-2">
+            {jobs.slice(0, 8).map(job => (
+              <button key={job.id} type="button" onClick={() => setSelectedJob(job)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${selectedJob?.id === job.id ? 'bg-cyan-400 text-gray-900 border-cyan-400' : 'bg-gray-900 text-gray-400 border-gray-700 hover:border-gray-500 hover:text-white'}`}>
+                {job.title}
+              </button>
+            ))}
+          </div>
+        </div>
+        {selectedJob && (
+          <div>
+            <p className="text-xs text-gray-500 uppercase tracking-widest mb-3">Matched Candidates — {selectedJob.title}</p>
+            <div className="flex flex-col gap-4">
+              {rankedCandidates.map(({ id, name, role, match }) => (
+                <div key={id} className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-cyan-400/20 border border-cyan-400/30 flex items-center justify-center text-cyan-400 font-bold text-sm">{name.charAt(0)}</div>
+                      <div>
+                        <p className="text-white font-bold text-sm">{name}</p>
+                        <p className="text-gray-500 text-xs">{role}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className={`text-2xl font-bold ${match.percent >= 80 ? 'text-cyan-400' : match.percent >= 50 ? 'text-yellow-400' : 'text-gray-500'}`}>{match.percent}%</p>
+                      <p className="text-[10px] text-gray-600 uppercase tracking-wider">match</p>
+                    </div>
+                  </div>
+                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden mb-3">
+                    <div className="h-full rounded-full transition-all duration-500" style={{ width: `${match.percent}%`, background: match.percent >= 80 ? '#22d3ee' : match.percent >= 50 ? '#facc15' : '#374151' }} />
+                  </div>
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {match.matched.map(skillId => {
+                      const skill = allSkills.find(s => s.id === skillId);
+                      if (!skill) return null;
+                      const color = categoryColors[skill.category] ?? '#6b7280';
+                      return <span key={skillId} className="text-[10px] px-2 py-0.5 rounded-full font-medium border" style={{ color, borderColor: `${color}55`, background: `${color}15` }}>✓ {skill.name}</span>;
+                    })}
+                  </div>
+                  {match.missing.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {match.missing.map(skillId => {
+                        const skill = allSkills.find(s => s.id === skillId);
+                        if (!skill) return null;
+                        return <span key={skillId} className="text-[10px] px-2 py-0.5 rounded-full bg-gray-800 text-gray-600 border border-gray-700">✗ {skill.name}</span>;
+                      })}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 export default function SkillTree() {
   const [skills, setSkills] = useState<Skill[]>(() => [...SKILLS]);
+const [onboarding, setOnboarding] = useState(true);
   const [quizSkill, setQuizSkill] = useState<Skill | null>(null);
   const [jobModal, setJobModal] = useState<Job | null>(null);
   const [hoveredJobId, setHoveredJobId] = useState<string | null>(null);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<SkillCategory | null>(null);
   const [filterCollapsed, setFilterCollapsed] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
+  const [showEmployer, setShowEmployer] = useState(false);
+  const [activeField, setActiveField] = useState<SkillCategory | 'Universal'>('Universal');
 
   const activeJobId = selectedJobId ?? hoveredJobId;
+  const universalVerifiedCount = skills.filter(
+    s => s.category === 'Universal' && s.status === 'verified'
+  ).length;
+  
+  const fieldUnlocked = true;
 
   const filterHighlight = useMemo(
     () =>
@@ -314,7 +409,19 @@ export default function SkillTree() {
   const nodes = useMemo<Node[]>(() => {
     const transition = { transition: 'opacity 0.2s ease' };
 
-    const skillNodes: Node[] = skills.map(skill => {
+    const visibleSkills = skills.filter(s => 
+      activeField === 'Universal' 
+        ? s.category === 'Universal'
+        : s.category === activeField
+    );
+    
+    const visibleJobs = activeField === 'Universal' 
+      ? [] 
+      : JOBS.filter(j => j.requiredSkillIds.some(id => {
+          const skill = skills.find(s => s.id === id);
+          return skill?.category === activeField;
+        }));
+        const skillNodes: Node[] = visibleSkills.map(skill => {
       let opacity = 1;
 
       if (filterHighlight) {
@@ -323,7 +430,7 @@ export default function SkillTree() {
         opacity = requiredSkillIds.has(skill.id) ? 1 : 0.35;
       }
 
-      const prerequisiteBlocked = !arePrerequisitesMet(skill, skills);
+      const prerequisiteBlocked = false;
       const unmetPrerequisites = getUnmetPrerequisites(skill, skills).map(s => ({
         id: s.id,
         name: s.name,
@@ -339,7 +446,7 @@ export default function SkillTree() {
       };
     });
 
-    const jobNodes: Node[] = JOBS.map((job, i) => {
+    const jobNodes: Node[] = visibleJobs.map((job, i) => {
       let opacity = 1;
 
       if (filterHighlight) {
@@ -358,7 +465,7 @@ export default function SkillTree() {
       };
     });
 
-    const categoryLabelNodes: Node[] = FILTER_CATEGORIES.map((category, i) => {
+    const categoryLabelNodes: Node[] = ([activeField] as SkillCategory[]).map((category, i) => {
       let opacity = 1;
       if (filterHighlight && categoryFilter !== category) {
         opacity = DIM_OPACITY;
@@ -379,7 +486,7 @@ export default function SkillTree() {
     });
 
     return [...categoryLabelNodes, ...skillNodes, ...jobNodes];
-  }, [skills, requiredSkillIds, activeJobId, filterHighlight, categoryFilter]);
+  }, [skills, requiredSkillIds, activeJobId, filterHighlight, categoryFilter, activeField]);
 
   const edges = useMemo(
     () => buildEdges(skills, activeJobId, categoryFilter),
@@ -391,10 +498,7 @@ export default function SkillTree() {
 
     if (node.type === 'skillNode') {
       const skill = skills.find(s => s.id === node.id);
-      if (
-        skill?.status === 'locked' &&
-        arePrerequisitesMet(skill, skills)
-      ) {
+      if (skill && arePrerequisitesMet(skill, skills)) {
         setQuizSkill(skill);
       }
       return;
@@ -442,14 +546,34 @@ export default function SkillTree() {
       <div className="absolute top-0 left-0 right-0 z-10 px-8 pt-6 pb-4 bg-gradient-to-b from-gray-950 via-gray-950/90 to-transparent pointer-events-none">
         <div className="flex items-end justify-between">
           <div>
-            <div className="flex items-center gap-2 mb-1">
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
               <div className="w-6 h-6 rounded-lg bg-cyan-400/20 border border-cyan-400/40 flex items-center justify-center">
                 <div className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.8)]" />
               </div>
               <span className="text-cyan-400 font-bold text-lg tracking-tight">SkillForge</span>
+              
+<button
+  type="button"
+  onClick={() => { setShowProfile(p => !p); setShowEmployer(false); }}
+  className="pointer-events-auto px-4 py-2 rounded-xl text-xs font-bold border border-gray-700 text-gray-300 hover:border-cyan-400 hover:text-cyan-400 transition-all"
+>
+  {showProfile ? 'Skill Tree' : 'My Profile'}
+</button>
+<button
+  type="button"
+  onClick={() => { setShowEmployer(e => !e); setShowProfile(false); }}
+  className="pointer-events-auto px-4 py-2 rounded-xl text-xs font-bold border border-gray-700 text-gray-300 hover:border-cyan-400 hover:text-cyan-400 transition-all"
+>
+  {showEmployer ? 'Skill Tree' : 'Employer View'}
+</button>
             </div>
-            <h1 className="text-2xl font-bold text-white tracking-tight">Your Skill Tree</h1>
-            <p className="text-sm text-gray-500 mt-0.5">Build skills. Unlock roles. Level up your career.</p>
+            {!showProfile && (
+  <>
+    <h1 className="text-2xl font-bold text-white tracking-tight">Your Skill Tree</h1>
+    <p className="text-sm text-gray-500 mt-0.5">Build skills. Unlock roles. Level up your career.</p>
+  </>
+)}
+
           </div>
 
           <div className="flex gap-4 pointer-events-auto">
@@ -467,7 +591,14 @@ export default function SkillTree() {
         </div>
       </div>
 
-      <div className="absolute inset-0">
+      
+
+      {showProfile ? (
+  <ProfilePage skills={skills} jobs={JOBS} />
+) : showEmployer ? (
+  <EmployerView jobs={JOBS} allSkills={skills} />
+) : (
+<div className="absolute inset-0" style={{ zIndex: 1 }}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -482,6 +613,50 @@ export default function SkillTree() {
           proOptions={{ hideAttribution: true }}
           style={{ background: 'transparent' }}
         >
+        <Panel position="top-left" style={{ margin: '80px 0 0 0' }}>
+  <div className="flex gap-2 flex-wrap">
+    <button
+      type="button"
+      onClick={() => setActiveField('Universal')}
+      className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${
+        activeField === 'Universal'
+          ? 'bg-cyan-400 text-gray-900 border-cyan-400'
+          : 'bg-gray-900/80 text-cyan-400 border-cyan-400/50 hover:border-cyan-400'
+      }`}
+    >
+      Foundation
+    </button>
+    {([
+      'Engineering and Tech',
+      'Business and Finance',
+      'Medicine and Health',
+      'Creative and Design',
+      'Sciences and Research',
+      'Education and Social Sciences',
+    ] as SkillCategory[]).map(field => (
+      <button
+        key={field}
+        type="button"
+        onClick={() => fieldUnlocked ? setActiveField(field) : null}
+        className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all ${
+          activeField === field
+            ? 'border-current opacity-100'
+            : fieldUnlocked
+              ? 'opacity-70 hover:opacity-100'
+              : 'opacity-30 cursor-not-allowed'
+        }`}
+        style={{
+          color: CATEGORY_FILTER_COLORS[field],
+          borderColor: activeField === field ? CATEGORY_FILTER_COLORS[field] : `${CATEGORY_FILTER_COLORS[field]}55`,
+          backgroundColor: activeField === field ? `${CATEGORY_FILTER_COLORS[field]}20` : 'transparent',
+        }}
+        title={!fieldUnlocked ? 'Verify 4 foundation skills to unlock field trees' : field}
+      >
+        {field.split(' ')[0]}
+      </button>
+    ))}
+  </div>
+</Panel>
         <Background
           variant={BackgroundVariant.Dots}
           gap={24}
@@ -512,15 +687,17 @@ export default function SkillTree() {
         />
         </ReactFlow>
       </div>
+)}
 
-      {/* Legend — top left, below header */}
-      <div className="absolute left-6 top-28 z-10 pointer-events-auto">
+{false && (
+  <div className="absolute left-6 top-36 z-10 pointer-events-auto">
         <Legend />
       </div>
-
+)}
       {/* Category filter — bottom left, scrollable */}
-      <div className="absolute left-6 bottom-6 z-10 pointer-events-auto w-44">
-        <div className="bg-gray-900/90 border border-gray-700 rounded-xl backdrop-blur-sm overflow-hidden">
+      {false && (
+        <div className="absolute left-6 bottom-6 z-10 pointer-events-auto w-44">
+              <div className="bg-gray-900/90 border border-gray-700 rounded-xl backdrop-blur-sm overflow-hidden">
           <div className="flex items-center justify-between gap-1 px-2 py-1.5 border-b border-gray-700/80">
             <p className="text-[9px] text-gray-500 uppercase tracking-widest font-semibold">
               Filter
@@ -581,7 +758,7 @@ export default function SkillTree() {
           )}
         </div>
       </div>
-
+)}
       {quizSkill && (
         <SkillQuizModal
           skill={quizSkill}
@@ -590,11 +767,21 @@ export default function SkillTree() {
         />
       )}
 
-      {jobModal && (
+{jobModal && (
         <JobRequirementsModal
           job={jobModal}
           skills={skills}
           onClose={() => setJobModal(null)}
+        />
+      )}
+
+      {onboarding && (
+        <OnboardingModal
+          skills={skills}
+          onComplete={(updatedSkills) => {
+            setSkills(updatedSkills);
+            setOnboarding(false);
+          }}
         />
       )}
     </div>
