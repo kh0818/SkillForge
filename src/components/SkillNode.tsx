@@ -1,131 +1,196 @@
 import { memo } from 'react';
-import { Handle, Position, type NodeProps } from '@xyflow/react';
-import { CheckCircle, Link, BookOpen } from 'lucide-react';
-import type { Skill } from '../data/mockData';
+import { Lock, CheckCircle, FileText, Eye } from 'lucide-react';
+import type { Skill, SkillCategory } from '../data/mockData';
+import { CATEGORY_COLORS } from '../data/mockData';
 
-interface SkillNodeData {
+interface SkillNodeProps {
   skill: Skill;
-  isUnlocking?: boolean;
+  x: number;
+  y: number;
+  onClick?: () => void;
 }
-
-const categoryColors: Record<string, string> = {
-  Tech: '#3b82f6',
-  Business: '#f59e0b',
-  Communication: '#10b981',
-};
 
 const statusConfig = {
   locked: {
-    bg: 'bg-gray-800',
-    border: 'border-gray-600',
+    bg: 'bg-[#111827]',
+    border: 'border-[#374151]',
     text: 'text-gray-400',
     glow: '',
     label: 'Locked',
+    icon: Lock,
+    badgeBg: 'bg-gray-700',
+    badgeText: 'text-gray-400',
   },
-  'self-declared': {
-    bg: 'bg-gray-900',
-    border: 'border-green-600',
-    text: 'text-green-300',
-    glow: 'shadow-[0_0_12px_rgba(34,197,94,0.3)]',
-    label: 'Self-declared',
+  declared: {
+    bg: 'bg-[#111827]',
+    border: 'border-green-700',
+    text: 'text-white',
+    glow: 'shadow-[0_0_15px_rgba(34,197,94,0.25)]',
+    label: 'Declared',
+    icon: FileText,
+    badgeBg: 'bg-gray-700',
+    badgeText: 'text-green-400',
   },
   evidenced: {
-    bg: 'bg-gray-900',
+    bg: 'bg-[#111827]',
     border: 'border-green-500',
-    text: 'text-green-200',
-    glow: 'shadow-[0_0_18px_rgba(34,197,94,0.45)]',
+    text: 'text-white',
+    glow: 'shadow-[0_0_20px_rgba(34,197,94,0.35)]',
     label: 'Evidenced',
+    icon: Eye,
+    badgeBg: 'bg-green-900/60',
+    badgeText: 'text-green-400',
   },
   verified: {
-    bg: 'bg-gray-900',
-    border: 'border-yellow-400',
-    text: 'text-green-100',
-    glow: 'shadow-[0_0_22px_rgba(250,204,21,0.5)]',
+    bg: 'bg-[#111827]',
+    border: 'border-yellow-500',
+    text: 'text-white',
+    glow: 'shadow-[0_0_25px_rgba(234,179,8,0.4)]',
     label: 'Verified',
+    icon: CheckCircle,
+    badgeBg: 'bg-yellow-500/20',
+    badgeText: 'text-yellow-400',
   },
 };
 
-const StatusBadge = ({ status }: { status: Skill['status'] }) => {
-  if (status === 'locked') return null;
-
-  if (status === 'verified') {
-    return (
-      <span className="absolute -top-2 -right-2 flex items-center gap-0.5 bg-yellow-400 text-gray-900 text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">
-        <CheckCircle size={8} />
-        VERIFIED
-      </span>
-    );
-  }
-  if (status === 'evidenced') {
-    return (
-      <span className="absolute -top-2 -right-2 flex items-center gap-0.5 bg-green-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">
-        <Link size={8} />
-        EVIDENCED
-      </span>
-    );
-  }
-  return (
-    <span className="absolute -top-2 -right-2 flex items-center gap-0.5 bg-gray-600 text-gray-200 text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none">
-      <BookOpen size={8} />
-      DECLARED
-    </span>
-  );
-};
-
-function SkillNode({ data }: NodeProps) {
-  const { skill } = data as SkillNodeData;
+function SkillNode({ skill, x, y, onClick }: SkillNodeProps) {
   const cfg = statusConfig[skill.status];
-  const accent = categoryColors[skill.category];
+  const accent = CATEGORY_COLORS[skill.category as SkillCategory];
+  const StatusIcon = cfg.icon;
+  const isVerified = skill.status === 'verified';
+  const isFoundation = skill.category === 'Foundation';
+
+  // Foundation hub is larger and centered
+  if (isFoundation) {
+    return (
+      <g
+        transform={`translate(${x}, ${y})`}
+        className="cursor-pointer"
+        onClick={onClick}
+      >
+        {/* Outer glow ring */}
+        <circle
+          r="52"
+          fill="none"
+          stroke="#22d3ee"
+          strokeWidth="2"
+          opacity="0.3"
+          className="animate-pulse"
+        />
+        <circle
+          r="45"
+          fill="#111827"
+          stroke="#22d3ee"
+          strokeWidth="3"
+          filter="url(#glow-cyan)"
+        />
+        <circle
+          r="20"
+          fill="#22d3ee"
+          opacity="0.2"
+        />
+        <circle
+          r="8"
+          fill="#22d3ee"
+          filter="url(#glow-cyan)"
+        />
+        <text
+          y="70"
+          textAnchor="middle"
+          fill="#22d3ee"
+          fontSize="13"
+          fontWeight="700"
+          className="uppercase tracking-wider"
+        >
+          Foundation
+        </text>
+      </g>
+    );
+  }
+
+  const nodeWidth = skill.ring === 3 ? 130 : 120;
+  const nodeHeight = skill.ring === 3 ? 58 : 52;
 
   return (
-    <div className="relative group">
-      <Handle
-        type="target"
-        position={Position.Top}
-        style={{ background: accent, border: 'none', width: 8, height: 8 }}
+    <g
+      transform={`translate(${x}, ${y})`}
+      className="cursor-pointer transition-transform duration-200 hover:scale-105"
+      onClick={onClick}
+    >
+      {/* Verified gold glow effect */}
+      {isVerified && (
+        <>
+          <rect
+            x={-nodeWidth / 2 - 4}
+            y={-nodeHeight / 2 - 4}
+            width={nodeWidth + 8}
+            height={nodeHeight + 8}
+            rx="14"
+            fill="none"
+            stroke="#eab308"
+            strokeWidth="2"
+            opacity="0.4"
+            className="animate-pulse"
+          />
+        </>
+      )}
+
+      {/* Node background */}
+      <rect
+        x={-nodeWidth / 2}
+        y={-nodeHeight / 2}
+        width={nodeWidth}
+        height={nodeHeight}
+        rx="12"
+        fill="#111827"
+        stroke={isVerified ? '#eab308' : skill.status === 'locked' ? '#374151' : '#22c55e'}
+        strokeWidth={isVerified ? 2 : 1.5}
+        filter={isVerified ? 'url(#glow-gold)' : skill.status !== 'locked' ? 'url(#glow-green)' : undefined}
       />
 
-      <div
-        className={`
-          relative w-36 rounded-xl border-2 px-3 py-2.5 cursor-pointer
-          transition-all duration-300 ease-out
-          hover:scale-105 hover:brightness-125
-          ${cfg.bg} ${cfg.border} ${cfg.glow}
-        `}
-        style={{
-          boxShadow: skill.status !== 'locked'
-            ? `0 0 0 1px ${accent}33, 0 4px 24px ${accent}22, ${cfg.glow}`
-            : undefined,
-        }}
+      {/* Category accent bar at top */}
+      <rect
+        x={-nodeWidth / 2 + 12}
+        y={-nodeHeight / 2}
+        width={nodeWidth - 24}
+        height="3"
+        rx="1.5"
+        fill={accent}
+      />
+
+      {/* Skill name */}
+      <text
+        y={-5}
+        textAnchor="middle"
+        fill={skill.status === 'locked' ? '#9ca3af' : '#ffffff'}
+        fontSize="11"
+        fontWeight="600"
       >
-        <StatusBadge status={skill.status} />
+        {skill.name}
+      </text>
 
-        {/* Category accent bar */}
-        <div
-          className="absolute top-0 left-3 right-3 h-0.5 rounded-full opacity-80"
-          style={{ background: accent }}
+      {/* Status badge */}
+      <g transform={`translate(0, 14)`}>
+        <rect
+          x="-30"
+          y="-8"
+          width="60"
+          height="16"
+          rx="8"
+          fill={skill.status === 'locked' ? '#374151' : skill.status === 'verified' ? 'rgba(234,179,8,0.2)' : 'rgba(34,197,94,0.2)'}
         />
-
-        <p className="text-[10px] font-semibold mt-1 mb-0.5 opacity-60 tracking-widest uppercase" style={{ color: accent }}>
-          {skill.category}
-        </p>
-        <p className={`text-sm font-bold leading-tight ${cfg.text}`}>
-          {skill.name}
-        </p>
-
-        {skill.status === 'locked' && (
-          <p className="text-[10px] text-gray-600 mt-1 leading-tight line-clamp-2">
-            {skill.description}
-          </p>
-        )}
-      </div>
-
-      <Handle
-        type="source"
-        position={Position.Bottom}
-        style={{ background: accent, border: 'none', width: 8, height: 8 }}
-      />
-    </div>
+        <text
+          textAnchor="middle"
+          y="3"
+          fill={skill.status === 'locked' ? '#6b7280' : skill.status === 'verified' ? '#eab308' : '#22c55e'}
+          fontSize="8"
+          fontWeight="600"
+          className="uppercase tracking-wider"
+        >
+          {cfg.label}
+        </text>
+      </g>
+    </g>
   );
 }
 
